@@ -133,19 +133,19 @@ localFlake:
               }
               {
                 name = "6.12lts";
-                tag = "6.12.119";
+                tag = "6.12.120";
                 source = "mirror";
                 test_exe = "tracexec";
-                sha256 = "sha256-FDsoeWWsueJwCVuViU5Z4uujBtfh9rJg1Lp0/KcMAzM=";
+                sha256 = "sha256-AM7zZFKfu7GaoLabKCkq9hXWDTlcr/QRx2x1PjKSrCQ=";
                 kernelPatches = [ ];
                 extraMakeFlags = [ ];
               }
               {
                 name = "6.18lts";
-                tag = "6.18.65";
+                tag = "6.18.66";
                 source = "mirror";
                 test_exe = "tracexec";
-                sha256 = "sha256-ySYG+VbwncULWg4q+ehnY/zietoWR96X+NGsjPyVgB0=";
+                sha256 = "sha256-7CC0q8yrVsBlauk6qGnWULNDbttqiM9Ve2b7RJEYEak=";
                 kernelPatches = [ ];
                 extraMakeFlags = [ ];
               }
@@ -153,11 +153,11 @@ localFlake:
             ++ (lib.optionals (!isTargetRiscv64) [
               {
                 name = "7.3";
-                tag = "7.3.6";
-                version = "7.3.6";
+                tag = "7.3.7";
+                version = "7.3.7";
                 source = "kernel-org";
                 test_exe = "tracexec";
-                sha256 = "sha256-gYPUdadqD6/6ktbNUAr0IfWJ39AwCg8QYLuHXhHUVyM=";
+                sha256 = "sha256-xMu5DBL5DVnkkyC5qwtee33gwV3Vbt5bwMgboWsw5Z0=";
                 kernelPatches = [ ];
                 extraMakeFlags = [ ];
               }
@@ -166,11 +166,11 @@ localFlake:
             
               {
                 name = "7.4";
-                tag = "v7.4-rc4";
-                version = "7.4.0-rc4";
+                tag = "v7.4-rc5";
+                version = "7.4.0-rc5";
                 source = "torvalds";
                 test_exe = "tracexec";
-                sha256 = "sha256-nxMJHm3S01dq2G4MQv+na5mTgFo/OgDwaYGyQupIrvk=";
+                sha256 = "sha256-8FccG4w9RWq6OCx4s+eX/1hlMgdPBqRlC/SlNHxJCJk=";
                 kernelPatches = [ ];
                 extraMakeFlags = [ ];
               }
