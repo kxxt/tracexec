@@ -1015,7 +1015,7 @@ mod tests {
     let printer = Printer::new(args, baseline);
     let mut out = Vec::new();
     printer.print_fd(&mut out, &fds).unwrap();
-    assert_that!(out, empty());
+    assert_that!(out, is_empty());
   }
 
   #[test]

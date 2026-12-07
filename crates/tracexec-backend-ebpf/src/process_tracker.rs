@@ -172,7 +172,7 @@ mod tests {
 
     assert_that!(
       tracker.maybe_associated_events(pid),
-      some(points_to(empty())),
+      some(points_to(is_empty())),
     );
   }
 
