@@ -710,7 +710,7 @@ mod tests {
   fn test_breakpoint_manager_help() {
     let help = super::BreakPointManager::help(keys().as_ref(), current_theme());
     assert_eq!(help.title, "How to use Breakpoints");
-    assert_that!(help.message, not(empty()));
+    assert_that!(help.message, not(is_empty()));
     // Check that the help contains expected content
     let content = help
       .message

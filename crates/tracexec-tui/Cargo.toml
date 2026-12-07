@@ -53,7 +53,7 @@ tui-term = "0.3.1"
 arboard = { version = "3.3.2", default-features = false, features = [
     "wayland-data-control",
 ] }
-indexset = "0.15"
+indexset = "0.18"
 
 [dev-dependencies]
 insta = "1.41.0"

@@ -1372,7 +1372,7 @@ mod interpreter_test {
     File::create(&exe).unwrap();
 
     let result = read_interpreter_recursive(&exe);
-    assert_that!(result, empty());
+    assert_that!(result, is_empty());
     dir.close().unwrap();
   }
 }

@@ -905,7 +905,7 @@ mod tests {
       keys().as_ref(),
     );
     assert!(matches!(action, Some(Action::HideHitManager)));
-    assert_that!(state.hits, empty());
+    assert_that!(state.hits, is_empty());
     assert_eq!(state.list_state.selected, None);
   }
 
@@ -923,7 +923,7 @@ mod tests {
       keys().as_ref(),
     );
     assert!(matches!(action, Some(Action::HideHitManager)));
-    assert_that!(state.hits, empty());
+    assert_that!(state.hits, is_empty());
   }
 
   #[test]
@@ -946,7 +946,7 @@ mod tests {
       keys().as_ref(),
     );
     assert!(matches!(action, Some(Action::HideHitManager)));
-    assert_that!(state.hits, empty());
+    assert_that!(state.hits, is_empty());
     assert!(state.pending_detach_reactions.contains_key(&hid));
   }
 
@@ -973,7 +973,7 @@ mod tests {
       keys().as_ref(),
     );
     assert!(matches!(action, Some(Action::HideHitManager)));
-    assert_that!(state.hits, empty());
+    assert_that!(state.hits, is_empty());
     assert!(state.pending_detach_reactions.contains_key(&hid));
   }
 }
