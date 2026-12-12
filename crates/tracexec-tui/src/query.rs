@@ -421,10 +421,10 @@ mod tests {
 
     qr.prev_result();
     assert_eq!(qr.selection(), Some(EventId::new(1)));
-    qr.prev_result(); // don't wrap around at start
-    assert_eq!(qr.selection(), Some(EventId::new(1)));
-    qr.prev_result(); // don't wrap around at start
-    assert_eq!(qr.selection(), Some(EventId::new(1)));
+    qr.prev_result(); // wrap around
+    assert_eq!(qr.selection(), Some(EventId::new(5)));
+    qr.prev_result();
+    assert_eq!(qr.selection(), Some(EventId::new(3)));
   }
 
   #[test]

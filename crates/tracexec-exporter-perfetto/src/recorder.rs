@@ -69,9 +69,9 @@ mod tests {
     let mut recorder = PerfettoTraceRecorder::new(Vec::new());
     recorder.record(TracePacket::default()).unwrap();
     recorder.record(TracePacket::default()).unwrap();
-    assert_that!(recorder.buf, not(empty()));
+    assert_that!(recorder.buf, not(is_empty()));
     recorder.flush().unwrap();
-    assert_that!(recorder.buf, empty());
-    assert_that!(recorder.writer, not(empty()));
+    assert_that!(recorder.buf, is_empty());
+    assert_that!(recorder.writer, not(is_empty()));
   }
 }
