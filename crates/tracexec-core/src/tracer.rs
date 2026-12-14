@@ -4,10 +4,6 @@ use std::{
   sync::Arc,
 };
 
-use chrono::{
-  DateTime,
-  Local,
-};
 use enumflags2::BitFlags;
 use nix::{
   errno::Errno,
@@ -50,6 +46,7 @@ use crate::{
     Interpreter,
   },
   pty::UnixSlavePty,
+  timestamp::Timestamp,
 };
 
 pub type InspectError = Errno;
@@ -259,7 +256,7 @@ pub struct ExecData {
   pub cwd: OutputMsg,
   pub interpreters: Option<Vec<Interpreter>>,
   pub fdinfo: Arc<FileDescriptorInfoCollection>,
-  pub timestamp: DateTime<Local>,
+  pub timestamp: Timestamp,
   pub cgroup: CgroupInfo,
 }
 
@@ -275,7 +272,7 @@ impl ExecData {
     cwd: OutputMsg,
     interpreters: Option<Vec<Interpreter>>,
     fdinfo: FileDescriptorInfoCollection,
-    timestamp: DateTime<Local>,
+    timestamp: Timestamp,
     cgroup: CgroupInfo,
   ) -> Self {
     Self {
@@ -324,7 +321,6 @@ mod tests {
     sync::Arc,
   };
 
-  use chrono::Local;
   use nix::sys::signal::Signal as NixSignal;
   use test_that::prelude::*;
 
@@ -434,7 +430,7 @@ mod tests {
 
     let cwd = OutputMsg::Ok("/".into());
     let fdinfo = FileDescriptorInfoCollection::default();
-    let timestamp = Local::now();
+    let timestamp = Timestamp::now();
 
     let exec = ExecData::new(
       Pid::from_raw(1234),

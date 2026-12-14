@@ -424,7 +424,7 @@ mod tests {
       interpreter: None,
       fdinfo: Arc::new(FileDescriptorInfoCollection::default()),
       result: 0,
-      timestamp: chrono::Local::now(),
+      timestamp: crate::timestamp::Timestamp::now(),
       parent: None,
       cgroup: CgroupInfo::NotCollected,
     }

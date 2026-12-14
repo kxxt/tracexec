@@ -494,7 +494,11 @@ impl Printer {
       };
       let list_printer = ListPrinter::new(self.args.color);
       if let Some(f) = self.args.inline_timestamp_format.as_deref() {
-        write!(out, "{} ", exec_data.timestamp.format(f).bright_cyan())?;
+        write!(
+          out,
+          "{} ",
+          crate::timestamp::format_local(exec_data.timestamp, f).bright_cyan()
+        )?;
       }
       if result == 0 {
         write!(out, "{}", pid.bright_green())?;
@@ -830,7 +834,6 @@ mod tests {
     },
   };
 
-  use chrono::Local;
   use nix::{
     errno::Errno,
     fcntl::OFlag,
@@ -942,7 +945,7 @@ mod tests {
         Interpreter::None,
       ]),
       fdinfo,
-      Local::now(),
+      jiff::Timestamp::now(),
       CgroupInfo::NotCollected,
     )
   }

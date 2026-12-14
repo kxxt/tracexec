@@ -178,7 +178,6 @@ mod tests {
     sync::Arc,
   };
 
-  use chrono::Local;
   use insta::assert_snapshot;
   use nix::{
     errno::Errno,
@@ -239,7 +238,7 @@ mod tests {
       env_diff: Err(Errno::EPERM),
       fdinfo: Arc::new(FileDescriptorInfoCollection::default()),
       result: 0,
-      timestamp: Local::now(),
+      timestamp: jiff::Timestamp::now(),
       parent,
       cgroup: tracexec_core::proc::CgroupInfo::V2 {
         path: "/".to_string(),

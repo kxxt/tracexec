@@ -121,18 +121,15 @@ impl DetailsPopupState {
     let mut details = vec![];
     // timestamp
     if let Some(ts) = event.details.timestamp() {
-      // Use naive_utc() in tests to avoid timezone-dependent snapshot output
+      // Use UTC in tests to avoid timezone-dependent snapshot output
       #[cfg(not(test))]
-      let formatted = ts.format("%c").to_string();
+      let formatted = tracexec_core::timestamp::format_local(ts, "%a %b %e %T %Y").to_string();
       #[cfg(test)]
-      let formatted = ts.naive_utc().format("%c").to_string();
+      let formatted = ts.strftime("%a %b %e %T %Y").to_string();
       details.push((" Timestamp ", Line::raw(formatted)));
     }
-    if let Some(elapsed) = event.elapsed.and_then(|x| x.to_std().ok()) {
-      details.push((
-        " Duration ",
-        Line::raw(humantime::format_duration(elapsed).to_string()),
-      ));
+    if let Some(elapsed) = event.elapsed.filter(|duration| !duration.is_negative()) {
+      details.push((" Duration ", Line::raw(format!("{elapsed:#}"))));
     }
     details.push((
       if matches!(event.details.as_ref(), TracerEventDetails::Exec(_)) {
@@ -892,10 +889,6 @@ mod tests {
     sync::Arc,
   };
 
-  use chrono::{
-    TimeZone,
-    Utc,
-  };
   use insta::assert_snapshot;
   use nix::{
     errno::Errno,
@@ -977,7 +970,7 @@ mod tests {
       env_diff: Err(Errno::EPERM),
       fdinfo: Arc::new(FileDescriptorInfoCollection::default()),
       result: 0,
-      timestamp: Utc.with_ymd_and_hms(2025, 1, 1, 0, 0, 0).unwrap().into(),
+      timestamp: "2025-01-01T00:00:00Z".parse().unwrap(),
       parent: None,
       cgroup: CgroupInfo::V2 {
         path: "/user.slice/user-1000.slice/session-1.scope".to_string(),
@@ -1054,6 +1047,33 @@ mod tests {
       status: Some(status),
       elapsed: None,
       id: EventId::new(id),
+    }
+  }
+
+  #[test]
+  fn details_duration_preserves_subsecond_precision_and_hides_negative_elapsed() {
+    let list = list_for_tests();
+    let mut event = event_for_details(
+      1,
+      TracerEventDetails::Exec(Box::new(exec_event())),
+      EventStatus::ProcessRunning,
+    );
+    for (elapsed, expected) in [
+      (jiff::SignedDuration::ZERO, Some("0s")),
+      (
+        jiff::SignedDuration::from_nanos(1_002_003_004),
+        Some("1s 2ms 3µs 4ns"),
+      ),
+      (jiff::SignedDuration::from_nanos(-1), None),
+    ] {
+      event.elapsed = Some(elapsed);
+      let state = DetailsPopupState::new(&event, &list);
+      let duration = state
+        .details
+        .iter()
+        .find(|(label, _)| *label == " Duration ")
+        .map(|(_, value)| value.to_string());
+      assert_eq!(duration.as_deref(), expected);
     }
   }
 

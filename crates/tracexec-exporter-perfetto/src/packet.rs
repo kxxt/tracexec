@@ -5,10 +5,6 @@ use std::{
   sync::Arc,
 };
 
-use chrono::{
-  DateTime,
-  Local,
-};
 use nix::time::{
   ClockId,
   clock_gettime,
@@ -29,6 +25,7 @@ use tracexec_core::{
     CgroupInfo,
     Fallible,
   },
+  timestamp::Timestamp,
   tracer::ProcessExit,
 };
 
@@ -147,10 +144,15 @@ impl TracePacketCreator {
     }
   }
 
-  pub fn announce_track(&self, timestamp: DateTime<Local>, track: TrackDescriptor) -> TracePacket {
+  pub fn announce_track(&self, timestamp: Timestamp, track: TrackDescriptor) -> TracePacket {
     let mut packet = Self::boilerplate();
     packet.data = Some(Data::TrackDescriptor(track));
-    packet.timestamp = Some(timestamp.timestamp_nanos_opt().expect("date out of range") as u64);
+    packet.timestamp = Some(
+      timestamp
+        .as_nanosecond()
+        .try_into()
+        .expect("timestamp outside unsigned Unix nanosecond range"),
+    );
     packet
   }
 
@@ -193,8 +195,9 @@ impl TracePacketCreator {
     packet.timestamp = Some(
       event
         .timestamp
-        .timestamp_nanos_opt()
-        .expect("date out of range") as u64,
+        .as_nanosecond()
+        .try_into()
+        .expect("timestamp outside unsigned Unix nanosecond range"),
     );
     let mut da_interned_strings: Vec<InternedString> = Vec::new();
     let mut da_interned_names: Vec<DebugAnnotationName> = Vec::new();
@@ -425,11 +428,16 @@ impl TracePacketCreator {
   pub fn end_exec_slice(
     &self,
     info: SliceEndInfo,
-    timestamp: DateTime<Local>,
+    timestamp: Timestamp,
     track_uuid: TrackUuid,
   ) -> color_eyre::Result<TracePacket> {
     let mut packet = Self::boilerplate();
-    packet.timestamp = Some(timestamp.timestamp_nanos_opt().expect("date out of range") as u64);
+    packet.timestamp = Some(
+      timestamp
+        .as_nanosecond()
+        .try_into()
+        .expect("timestamp outside unsigned Unix nanosecond range"),
+    );
     let mut debug_annotations = vec![DebugAnnotationInternId::EndReason.with_string(
       info.end_reason().to_string(), // TODO: intern this
     )];
@@ -590,6 +598,38 @@ mod tests {
       parent: None,
       cgroup,
     }))
+  }
+
+  #[test]
+  fn exported_timestamps_preserve_unix_nanoseconds() {
+    let (mut creator, _) = TracePacketCreator::new(Arc::new(BaselineInfo::new().unwrap())).unwrap();
+    let timestamp = "2025-01-01T05:30:00.123456789+05:30".parse().unwrap();
+    let expected = Some(1_735_689_600_123_456_789);
+    let mut event = make_exec_event(CgroupInfo::NotCollected);
+    let TracerEventDetails::Exec(exec) = &mut event else {
+      unreachable!()
+    };
+    exec.timestamp = timestamp;
+    assert_eq!(
+      creator
+        .announce_track(timestamp, Default::default())
+        .timestamp,
+      expected
+    );
+    assert_eq!(
+      creator
+        .process_exec_event(&event, TrackUuid::new(1))
+        .unwrap()
+        .timestamp,
+      expected
+    );
+    assert_eq!(
+      creator
+        .end_exec_slice(super::SliceEndInfo::Exec, timestamp, TrackUuid::new(1))
+        .unwrap()
+        .timestamp,
+      expected
+    );
   }
 
   #[test]

@@ -72,7 +72,7 @@ Options:
       --no-timestamp
           Do not show timestamp information
       --inline-timestamp-format <INLINE_TIMESTAMP_FORMAT>
-          Set the format of inline timestamp. See https://docs.rs/chrono/latest/chrono/format/strftime/index.html for available options.
+          Set the format of inline timestamp. See https://docs.rs/jiff/latest/jiff/fmt/strtime/index.html for available options.
       --collect-cgroup
           Collect cgroup information
       --no-collect-cgroup
@@ -200,7 +200,7 @@ Options:
       --no-timestamp
           Do not show timestamp information
       --inline-timestamp-format <INLINE_TIMESTAMP_FORMAT>
-          Set the format of inline timestamp. See https://docs.rs/chrono/latest/chrono/format/strftime/index.html for available options.
+          Set the format of inline timestamp. See https://docs.rs/jiff/latest/jiff/fmt/strtime/index.html for available options.
       --collect-cgroup
           Collect cgroup information
       --no-collect-cgroup
@@ -254,7 +254,7 @@ Options:
       --no-timestamp
           Do not show timestamp information
       --inline-timestamp-format <INLINE_TIMESTAMP_FORMAT>
-          Set the format of inline timestamp. See https://docs.rs/chrono/latest/chrono/format/strftime/index.html for available options.
+          Set the format of inline timestamp. See https://docs.rs/jiff/latest/jiff/fmt/strtime/index.html for available options.
       --collect-cgroup
           Collect cgroup information
       --no-collect-cgroup
