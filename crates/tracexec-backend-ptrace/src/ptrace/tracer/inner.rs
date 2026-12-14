@@ -23,10 +23,6 @@ use std::{
   time::Duration,
 };
 
-use chrono::{
-  DateTime,
-  Local,
-};
 use either::Either;
 use enumflags2::BitFlags;
 use inspect::{
@@ -330,7 +326,7 @@ impl TracerInner {
       Ok(())
     })?;
     filterable_event!(TraceeSpawn {
-      timestamp: Local::now(),
+      timestamp: Timestamp::now(),
       pid: root_child
     })
     .send_if_match(&self.msg_tx, self.filter)?;
@@ -515,7 +511,7 @@ impl TracerInner {
       if !matches!(status, PtraceWaitPidEvent::StillAlive) {
         counter += 1;
       }
-      let timestamp = Local::now();
+      let timestamp = Timestamp::now();
       // trace!("waitpid: {:?}", status);
       match status {
         PtraceWaitPidEvent::Ptrace(PtraceStopGuard::Syscall(guard)) => {
@@ -848,7 +844,7 @@ impl TracerInner {
     guard: Either<PtraceSyscallStopGuard<'a>, PtraceSeccompStopGuard<'a>>,
     info: SyscallInfo,
     pending_guards: &mut HashMap<Pid, PtraceStopGuard<'a>>,
-    timestamp: DateTime<Local>,
+    timestamp: Timestamp,
   ) -> color_eyre::Result<()> {
     let pid = guard.pid();
     let mut store = self.store.borrow_mut();
@@ -1015,7 +1011,7 @@ impl TracerInner {
     guard: PtraceSyscallStopGuard<'a>,
     info: SyscallInfo,
     pending_guards: &mut HashMap<Pid, PtraceStopGuard<'a>>,
-    timestamp: DateTime<Local>,
+    timestamp: Timestamp,
   ) -> color_eyre::Result<()> {
     // SYSCALL EXIT
     // trace!("post syscall {}", p.syscall);
@@ -1270,7 +1266,7 @@ impl TracerInner {
     }
     .inspect_err(|e| warn!("Failed to detach from {pid}: {e}"))
     .map_err(Either::Left)?;
-    let timestamp = Local::now();
+    let timestamp = Timestamp::now();
     trace!("detached: {pid}");
     let associated_events = state.associated_events.clone();
     self
@@ -1408,7 +1404,7 @@ impl TracerInner {
   /// Returns current timestamp if timestamp is enabled
   fn timestamp_now(&self) -> Option<Timestamp> {
     if self.modifier_args.timestamp {
-      Some(Local::now())
+      Some(Timestamp::now())
     } else {
       None
     }

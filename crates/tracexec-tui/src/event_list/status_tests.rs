@@ -4,7 +4,7 @@ use std::{
   sync::Arc,
 };
 
-use chrono::TimeDelta;
+use jiff::SignedDuration;
 use nix::{
   errno::Errno,
   unistd::Pid,
@@ -139,7 +139,7 @@ fn status_updates_reuse_commandline_spans_with_display_toggles() {
     }
     assert_eq!(
       list.event_map[&id].1.borrow().elapsed,
-      Some(TimeDelta::nanoseconds(1000))
+      Some(SignedDuration::from_nanos(1000))
     );
     // Rebuilding for changed formatting must install a new, valid status slot.
     list.modifier_args.timestamp = !timestamp;
@@ -154,7 +154,7 @@ fn status_updates_reuse_commandline_spans_with_display_toggles() {
     );
     assert_eq!(
       list.event_map[&id].1.borrow().elapsed,
-      Some(TimeDelta::nanoseconds(2000))
+      Some(SignedDuration::from_nanos(2000))
     );
   }
 }
