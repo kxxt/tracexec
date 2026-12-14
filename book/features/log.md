@@ -52,7 +52,9 @@ tracexec log --timestamp -- env ls /
 {{ #asciinema ../casts/log-timestamp.cast opts=casts/autoplay.json }}
 
 It is possible to customize the format of the timestamp with `--inline-timestamp-format <INLINE_TIMESTAMP_FORMAT>`.
-See <https://docs.rs/chrono/latest/chrono/format/strftime/index.html> for available variables that can be used in the format string.
+See <https://docs.rs/jiff/latest/jiff/fmt/strtime/index.html> for available variables that can be used in the format string.
+For an ISO 8601 timestamp with fractional seconds and a UTC offset, use `%Y-%m-%dT%H:%M:%S%.f%:z`.
+Formats follow Jiff's conventions; Chrono's `%+` shorthand is not supported. Invalid formats and formats that produce newlines are rejected.
 
 ### Verbosity of Environment Variables
 

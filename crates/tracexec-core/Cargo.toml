@@ -38,7 +38,7 @@ either = { workspace = true }
 snafu = { workspace = true }
 tracing = { workspace = true }
 strum = { workspace = true }
-chrono = { workspace = true }
+jiff = { workspace = true }
 color-eyre = { workspace = true }
 tokio = { workspace = true }
 clap = { workspace = true }

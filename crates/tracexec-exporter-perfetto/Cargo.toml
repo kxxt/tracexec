@@ -24,7 +24,6 @@ priority-queue = "2.7.0"
 tracexec-core = { workspace = true }
 perfetto-trace-proto = { workspace = true, optional = true }
 strum = { workspace = true }
-chrono = { workspace = true }
 hashbrown = { workspace = true }
 color-eyre = { workspace = true }
 tracing = { workspace = true }

@@ -24,7 +24,6 @@ tracing = { workspace = true }
 hashbrown = { workspace = true }
 parking_lot = { workspace = true }
 either = { workspace = true }
-chrono = { workspace = true }
 enumflags2 = { workspace = true }
 snafu = { workspace = true }
 
