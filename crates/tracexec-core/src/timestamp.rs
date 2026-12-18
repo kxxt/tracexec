@@ -3,10 +3,6 @@ use std::{
   sync::LazyLock,
 };
 
-use chrono::{
-  DateTime,
-  Local,
-};
 use nutype::nutype;
 
 #[nutype(
@@ -26,13 +22,29 @@ fn validate_strftime(fmt: &str) -> Result<(), Cow<'static, str>> {
   if fmt.contains("\n") {
     return Err("inline timestamp format string should not contain newline(s)".into());
   }
+  let rendered = jiff::fmt::strtime::format(
+    fmt,
+    &Timestamp::UNIX_EPOCH.to_zoned_datetime(jiff::tz::TimeZone::UTC),
+  )
+  .map_err(|error| Cow::Owned(error.to_string()))?;
+  if rendered.contains('\n') {
+    return Err("inline timestamp format string should not contain newline(s)".into());
+  }
   Ok(())
 }
 
-pub type Timestamp = DateTime<Local>;
+pub use jiff::Timestamp;
+
+pub fn format_local(timestamp: Timestamp, format: &str) -> jiff::fmt::strtime::Display<'_> {
+  timestamp
+    .to_zoned_datetime(jiff::tz::TimeZone::system())
+    .strftime(format)
+}
 
 pub fn ts_from_boot_ns(boot_ns: u64) -> Timestamp {
-  DateTime::from_timestamp_nanos((*BOOT_TIME + boot_ns) as i64).into()
+  // Widen before addition so boot-relative timestamps cannot wrap at u64::MAX.
+  Timestamp::from_nanosecond(i128::from(*BOOT_TIME) + i128::from(boot_ns))
+    .expect("boot timestamp out of range")
 }
 
 static BOOT_TIME: LazyLock<u64> = LazyLock::new(|| {
@@ -52,10 +64,6 @@ static BOOT_TIME: LazyLock<u64> = LazyLock::new(|| {
 mod tests {
   use std::str::FromStr;
 
-  use chrono::{
-    DateTime,
-    Local,
-  };
   use test_that::prelude::*;
 
   use super::*;
@@ -75,6 +83,25 @@ mod tests {
 
     let err = fmt.unwrap_err();
     assert_that!(err, contains_substring("should not contain newline"));
+  }
+
+  #[test]
+  fn timestamp_format_rejects_invalid_directives_and_expanded_newlines() {
+    for format in ["%", "%J", "%H%n%M"] {
+      assert!(TimestampFormat::try_new(format).is_err(), "{format}");
+    }
+    assert!(TimestampFormat::try_new("%%n").is_ok());
+  }
+
+  #[test]
+  fn timestamp_format_preserves_fractional_seconds_and_offsets() {
+    let timestamp: Timestamp = "2025-01-02T03:04:05.123456789+05:30".parse().unwrap();
+    let format = TimestampFormat::try_new("%Y-%m-%dT%H:%M:%S%.9f%:z").unwrap();
+    let zoned = timestamp.to_zoned_datetime(jiff::tz::offset(5).to_time_zone());
+    assert_eq!(
+      zoned.strftime(format.as_str()).to_string(),
+      "2025-01-02T02:34:05.123456789+05:00"
+    );
   }
 
   #[test]
@@ -102,7 +129,7 @@ mod tests {
   #[test]
   fn ts_from_boot_ns_zero_matches_boot_time() {
     let ts = ts_from_boot_ns(0);
-    let expected: DateTime<Local> = DateTime::from_timestamp_nanos(*BOOT_TIME as i64).into();
+    let expected = Timestamp::from_nanosecond(i128::from(*BOOT_TIME)).unwrap();
 
     assert_eq!(ts, expected);
   }
@@ -113,6 +140,7 @@ mod tests {
     let t2 = ts_from_boot_ns(2_000);
 
     assert_that!(t2, gt(t1));
+    assert_eq!(t2.as_nanosecond() - t1.as_nanosecond(), 1_000);
   }
 
   #[test]
@@ -120,9 +148,9 @@ mod tests {
     let one_sec = 1_000_000_000;
     let ts = ts_from_boot_ns(one_sec);
 
-    let base: DateTime<Local> = DateTime::from_timestamp_nanos(*BOOT_TIME as i64).into();
+    let base = Timestamp::from_nanosecond(i128::from(*BOOT_TIME)).unwrap();
 
-    assert_eq!(ts.timestamp(), base.timestamp() + 1);
+    assert_eq!(ts.as_second(), base.as_second() + 1);
   }
 
   /* ---------------- serde (nutype derive) ---------------- */

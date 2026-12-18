@@ -651,6 +651,6 @@ mod tests {
         details: TracerEventDetails::Exec(Box::new(child)),
       }))
       .unwrap();
-    assert_that!(packets, not(empty()));
+    assert_that!(packets, not(is_empty()));
   }
 }

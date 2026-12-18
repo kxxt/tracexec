@@ -26,7 +26,7 @@ clap_complete = "4.5.2"
 directories = "6"
 toml = { workspace = true }
 paste = "1.0.15"
-atoi = "2.0.0"
+atoi = "3.1.1"
 shell-quote = { workspace = true }
 bitflags = { workspace = true }
 itertools = { workspace = true }
@@ -38,7 +38,7 @@ either = { workspace = true }
 snafu = { workspace = true }
 tracing = { workspace = true }
 strum = { workspace = true }
-chrono = { workspace = true }
+jiff = { workspace = true }
 color-eyre = { workspace = true }
 tokio = { workspace = true }
 clap = { workspace = true }

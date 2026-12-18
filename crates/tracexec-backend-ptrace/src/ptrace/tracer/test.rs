@@ -253,16 +253,21 @@ async fn tracer_emits_exec_event(
       assert_eq!(filename, true_executable);
       // The environment is not modified
       let env_diff = exec.env_diff.as_ref().unwrap();
-      assert_that!(env_diff.added, empty(), "added env: {:?}", env_diff.added);
+      assert_that!(
+        env_diff.added,
+        is_empty(),
+        "added env: {:?}",
+        env_diff.added
+      );
       assert_that!(
         env_diff.removed,
-        empty(),
+        is_empty(),
         "removed env: {:?}",
         env_diff.removed
       );
       assert_that!(
         env_diff.modified,
-        empty(),
+        is_empty(),
         "modified env: {:?}",
         env_diff.modified
       );

@@ -7,10 +7,6 @@ use std::{
   },
 };
 
-use chrono::{
-  DateTime,
-  Local,
-};
 use clap::ValueEnum;
 use crossterm::event::KeyEvent;
 use enumflags2::BitFlags;
@@ -143,7 +139,7 @@ impl TracerEventDetails {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TracerEventMessage {
   pub pid: Option<Pid>,
-  pub timestamp: Option<DateTime<Local>>,
+  pub timestamp: Option<Timestamp>,
   pub msg: String,
 }
 
@@ -364,7 +360,6 @@ mod tests {
     sync::Arc,
   };
 
-  use chrono::Local;
   use nix::unistd::Pid;
   use test_that::prelude::*;
 
@@ -378,7 +373,7 @@ mod tests {
   fn test_send_if_match() {
     let (tx, mut rx) = mpsc::unbounded_channel();
     let event = crate::filterable_event!(TraceeExit {
-      timestamp: Local::now(),
+      timestamp: Timestamp::now(),
       signal: None,
       exit_code: 42,
     });
@@ -410,7 +405,7 @@ mod tests {
     let te = TracerEvent {
       details: TracerEventDetails::Info(TracerEventMessage {
         pid: Some(Pid::from_raw(1)),
-        timestamp: Some(Local::now()),
+        timestamp: Some(Timestamp::now()),
         msg: "info".into(),
       }),
       id: EventId::new(0),
@@ -435,7 +430,7 @@ mod tests {
     let ts = ts_from_boot_ns(100000);
     let msg = TracerEventMessage {
       pid: Some(Pid::from_raw(1)),
-      timestamp: Some(Local::now()),
+      timestamp: Some(Timestamp::now()),
       msg: "msg".into(),
     };
 

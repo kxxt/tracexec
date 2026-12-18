@@ -723,7 +723,7 @@ fn test_exec_emits_auxiliary_events(sh_executable: PathBuf) -> color_eyre::Resul
       assert_eq!(capture.exec.header.r#type, event_type::SYSEXIT_EVENT);
       assert_eq!(capture.exec.header.pid, capture.pid);
       assert_eq!(capture.exec.ret, 0);
-      assert_that!(capture.strings, not(empty()), "expected STRING_EVENTs");
+      assert_that!(capture.strings, not(is_empty()), "expected STRING_EVENTs");
       assert!(
         capture.strings.iter().any(|s| s == "true"),
         "expected STRING_EVENT containing argv 'true'"
@@ -732,17 +732,17 @@ fn test_exec_emits_auxiliary_events(sh_executable: PathBuf) -> color_eyre::Resul
         capture.strings.iter().any(|s| s.starts_with("PATH=")),
         "expected STRING_EVENT containing PATH env"
       );
-      assert_that!(capture.path_events, not(empty()), "expected PATH_EVENTs");
+      assert_that!(capture.path_events, not(is_empty()), "expected PATH_EVENTs");
       assert_that!(
         capture.path_segments,
-        not(empty()),
+        not(is_empty()),
         "expected PATH_SEGMENT_EVENTs"
       );
       assert!(
         capture.path_segments.iter().any(|s| !s.is_empty()),
         "expected non-empty path segments"
       );
-      assert_that!(capture.fd_events, not(empty()), "expected FD_EVENTs");
+      assert_that!(capture.fd_events, not(is_empty()), "expected FD_EVENTs");
       assert!(
         capture
           .fd_events
@@ -752,7 +752,11 @@ fn test_exec_emits_auxiliary_events(sh_executable: PathBuf) -> color_eyre::Resul
       );
       let cred_err = (capture.exec.header.flags & (BpfEventFlags::CRED_READ_ERR as u32)) != 0;
       if !cred_err {
-        assert_that!(capture.groups_sizes, not(empty()), "expected GROUPS_EVENTs");
+        assert_that!(
+          capture.groups_sizes,
+          not(is_empty()),
+          "expected GROUPS_EVENTs"
+        );
         assert!(
           capture.groups_sizes.iter().any(|s| *s > 0),
           "expected non-empty GROUPS_EVENT payload"
@@ -790,7 +794,7 @@ fn test_exec_reports_pseudo_filesystem_fds_across_exec() -> color_eyre::Result<(
         .iter()
         .filter(|event| event.header.eid == reexec_eid)
         .collect::<Vec<_>>();
-      assert_that!(reexec_fds, not(empty()), "missing fd events for re-exec");
+      assert_that!(reexec_fds, not(is_empty()), "missing fd events for re-exec");
 
       let pipe_fds = reexec_fds
         .iter()

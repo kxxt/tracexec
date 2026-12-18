@@ -22,7 +22,6 @@ use std::{
   time::Duration,
 };
 
-use chrono::Local;
 use color_eyre::Section;
 use enumflags2::{
   BitFlag,
@@ -964,7 +963,7 @@ impl EbpfTracer {
         .map(|tx| {
           filterable_event!(TraceeSpawn {
             pid: child,
-            timestamp: Local::now()
+            timestamp: Timestamp::now()
           })
           .send_if_match(tx, self.filter)
         })

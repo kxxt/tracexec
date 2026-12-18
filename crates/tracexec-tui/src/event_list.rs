@@ -23,8 +23,8 @@ use std::{
   sync::Arc,
 };
 
-use chrono::TimeDelta;
 use hashbrown::HashMap;
+use jiff::SignedDuration;
 use ratatui::{
   text::Span,
   widgets::{
@@ -67,7 +67,7 @@ pub struct Event {
   pub details: Arc<TracerEventDetails>,
   pub status: Option<EventStatus>,
   /// The elapsed time between event start and process exit/detach.
-  pub elapsed: Option<TimeDelta>,
+  pub elapsed: Option<SignedDuration>,
   pub id: EventId,
 }
 

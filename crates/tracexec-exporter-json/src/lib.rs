@@ -251,8 +251,9 @@ impl JsonExecEvent {
       fdinfo: Arc::unwrap_or_clone(event.fdinfo),
       timestamp: event
         .timestamp
-        .timestamp_nanos_opt()
-        .expect("tracexec does not support dates beyond 2262-04-11") as u64,
+        .as_nanosecond()
+        .try_into()
+        .expect("timestamp outside unsigned Unix nanosecond range"),
     }
   }
 }
@@ -427,7 +428,8 @@ mod tests {
     let output = Arc::new(Mutex::new(Vec::new()));
     let writer = SharedWriter(output.clone());
     let exporter = JsonExporter::new(Box::new(writer), meta, rx).unwrap();
-    let exec = make_exec_event(1234, "/bin/echo", 0);
+    let mut exec = make_exec_event(1234, "/bin/echo", 0);
+    exec.timestamp = "2025-01-01T05:30:00.123456789+05:30".parse().unwrap();
     let exec_event = TracerEvent {
       id: EventId::new(1),
       details: TracerEventDetails::Exec(Box::new(exec)),
@@ -452,6 +454,10 @@ mod tests {
     );
     assert_eq!(value["events"][0]["cgroup"]["kind"], "v2");
     assert_eq!(value["events"][0]["cgroup"]["path"], "/");
+    assert_eq!(
+      value["events"][0]["timestamp"],
+      1_735_689_600_123_456_789_u64
+    );
   }
 
   #[tokio::test]

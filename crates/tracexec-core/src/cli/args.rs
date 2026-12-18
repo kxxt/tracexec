@@ -102,7 +102,7 @@ pub struct ModifierArgs {
   pub no_timestamp: bool,
   #[clap(
     long,
-    help = "Set the format of inline timestamp. See https://docs.rs/chrono/latest/chrono/format/strftime/index.html for available options."
+    help = "Set the format of inline timestamp. See https://docs.rs/jiff/latest/jiff/fmt/strtime/index.html for available options."
   )]
   pub inline_timestamp_format: Option<TimestampFormat>,
   #[clap(long, help = "Collect cgroup information", default_value_t = false)]

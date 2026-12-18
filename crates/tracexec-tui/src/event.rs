@@ -176,7 +176,7 @@ impl TracerEventDetailsTuiExt for TracerEventDetails {
         // In TUI mode, the timestamp data is always collected
         let fmt = modifier.inline_timestamp_format.as_deref().unwrap();
         Some(Span::styled(
-          format!("{} ", ts.format(fmt)),
+          format!("{} ", tracexec_core::timestamp::format_local(ts, fmt)),
           theme.inline_timestamp,
         ))
       } else {
