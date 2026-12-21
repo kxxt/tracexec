@@ -115,37 +115,37 @@ localFlake:
               {
                 # MSKV for riscv64 (theoretical MSKV is 5.19 but kernel crashed after loading eBPF prog)
                 name = "6.1lts";
-                tag = "6.1.195";
+                tag = "6.1.196";
                 source = "mirror";
                 test_exe = "tracexec";
-                sha256 = "sha256-sBmXNuBkV9jSVZVt31enWFzIdexNRHRcZmWiq5q2GoY=";
+                sha256 = "sha256-s0SoCOvdCbX+M5XCHyaxHbdXnz1CTiaI5Jt12T0gLlw=";
                 kernelPatches = [ ];
                 extraMakeFlags = [ ];
               }
               {
                 name = "6.6lts";
-                tag = "6.6.165";
+                tag = "6.6.166";
                 source = "mirror";
                 test_exe = "tracexec";
-                sha256 = "sha256-2EPnv4PdqVL9NjDz7KkBMImMlnJ6+IAerxK1sn1rTQg=";
+                sha256 = "sha256-uHEWJ6tUtbuB9iElodgRuTVkCCIVG2+k6eJZgULpdOg=";
                 kernelPatches = [ ];
                 extraMakeFlags = [ ];
               }
               {
                 name = "6.12lts";
-                tag = "6.12.122";
+                tag = "6.12.123";
                 source = "mirror";
                 test_exe = "tracexec";
-                sha256 = "sha256-mZbbsnFX836tFrSdZP71QKWknocWWusSndCI0d/Bjzo=";
+                sha256 = "sha256-OS5Pdv+ccO+r9NxtNe00CTS4uMWOHAL+jhnFPYQtN9U=";
                 kernelPatches = [ ];
                 extraMakeFlags = [ ];
               }
               {
                 name = "6.18lts";
-                tag = "6.18.68";
+                tag = "6.18.70";
                 source = "mirror";
                 test_exe = "tracexec";
-                sha256 = "sha256-nX9wSFLeZNMks1g948Y5diiV37SgDveIpxCaxlkeNAs=";
+                sha256 = "sha256-kiJhgLKuu5KlDnGEL4TZTQMqxbvKOK27n9l13eukwxw=";
                 kernelPatches = [ ];
                 extraMakeFlags = [ ];
               }
@@ -153,27 +153,17 @@ localFlake:
             ++ (lib.optionals (!isTargetRiscv64) [
               {
                 name = "7.3";
-                tag = "7.3.9";
-                version = "7.3.9";
+                tag = "7.3.10";
+                version = "7.3.10";
                 source = "kernel-org";
                 test_exe = "tracexec";
-                sha256 = "sha256-C042r/po3P6F/uRXXhdgBg+/XUexeU1j+VCcGl3MNK4=";
+                sha256 = "sha256-QtDpenVz83e5jzcraaccTnVRyWlJN5FxNPB21JYQMKE=";
                 kernelPatches = [ ];
                 extraMakeFlags = [ ];
               }
 
             
             
-              {
-                name = "7.4";
-                tag = "v7.4-rc7";
-                version = "7.4.0-rc7";
-                source = "torvalds";
-                test_exe = "tracexec";
-                sha256 = "sha256-zS3PCwnih9gtQAiX24IIgvh+ejtIJNjqWFE+DUGg8OQ=";
-                kernelPatches = [ ];
-                extraMakeFlags = [ ];
-              }
             ])
             ++ (lib.optionals (!isTargetRiscv64) [
               # {
