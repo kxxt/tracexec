@@ -142,10 +142,10 @@ localFlake:
               }
               {
                 name = "6.18lts";
-                tag = "6.18.70";
+                tag = "6.18.71";
                 source = "mirror";
                 test_exe = "tracexec";
-                sha256 = "sha256-kiJhgLKuu5KlDnGEL4TZTQMqxbvKOK27n9l13eukwxw=";
+                sha256 = "sha256-0RyBFHxixeeUl6WyHFPhV8x2/8p2i2d/UthDNmSJZTY=";
                 kernelPatches = [ ];
                 extraMakeFlags = [ ];
               }
@@ -153,11 +153,11 @@ localFlake:
             ++ (lib.optionals (!isTargetRiscv64) [
               {
                 name = "7.3";
-                tag = "7.3.10";
-                version = "7.3.10";
+                tag = "7.3.11";
+                version = "7.3.11";
                 source = "kernel-org";
                 test_exe = "tracexec";
-                sha256 = "sha256-QtDpenVz83e5jzcraaccTnVRyWlJN5FxNPB21JYQMKE=";
+                sha256 = "sha256-gROyLUDzuXEoPhNOXGZrOtfzh02cHpu8A1bKP/bPxl4=";
                 kernelPatches = [ ];
                 extraMakeFlags = [ ];
               }
