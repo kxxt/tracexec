@@ -30,14 +30,6 @@ localFlake:
           isAarch64 = system == "aarch64-linux";
           isX86_64 = system == "x86_64-linux";
           isRiscv64 = system == "riscv64-linux";
-          gnutlsOverlay = final: prev: {
-            gnutls = prev.gnutls.overrideAttrs (prevAttrs: {
-              postPatch = (prevAttrs.postPatch or "") + ''
-                touch doc/stamp_error_codes
-              '';
-            });
-          };
-          pkgsWithOverlay = pkgs.extend gnutlsOverlay;
           nativeTargetSystems = [ system ];
           crossTargetSystems =
             if isX86_64 then
@@ -62,11 +54,11 @@ localFlake:
             if targetSystem == system then
               pkgs
             else if targetSystem == "x86_64-linux" then
-              pkgsWithOverlay.pkgsCross.gnu64
+              pkgs.pkgsCross.gnu64
             else if targetSystem == "aarch64-linux" then
-              pkgsWithOverlay.pkgsCross.aarch64-multiplatform
+              pkgs.pkgsCross.aarch64-multiplatform
             else if targetSystem == "riscv64-linux" then
-              pkgsWithOverlay.pkgsCross.riscv64
+              pkgs.pkgsCross.riscv64
             else
               builtins.abort "Unsupported cross target ${targetSystem} on host ${system}";
           vmSshPort = "10022";
@@ -119,7 +111,12 @@ localFlake:
                 source = "mirror";
                 test_exe = "tracexec";
                 sha256 = "sha256-s0SoCOvdCbX+M5XCHyaxHbdXnz1CTiaI5Jt12T0gLlw=";
-                kernelPatches = [ ];
+                kernelPatches = [
+                  {
+                    name = "libbpf-const-strchr";
+                    patch = ./patches/6.1-libbpf-const-strchr.patch;
+                  }
+                ];
                 extraMakeFlags = [ ];
               }
               {
@@ -161,9 +158,6 @@ localFlake:
                 kernelPatches = [ ];
                 extraMakeFlags = [ ];
               }
-
-            
-            
             ])
             ++ (lib.optionals (!isTargetRiscv64) [
               # {
@@ -397,7 +391,7 @@ localFlake:
                   targetArch = getArch targetSystem;
                   kernelNixConfig = s: targetPkgs.callPackage ./kernel-source.nix s;
                   configureKernel = targetPkgs.callPackage ./kernel-configure.nix { };
-                  buildKernel = targetPkgs.callPackage ./kernel-build.nix { stdenv = targetPkgs.gcc14Stdenv; };
+                  buildKernel = targetPkgs.callPackage ./kernel-build.nix { };
                   config = kernelNixConfig source;
                   inherit (config) kernelArgs kernelConfig;
                   configfile = configureKernel {
@@ -544,7 +538,7 @@ localFlake:
                     kernelImageFile="Image"
                     ;;
                   riscv64)
-                    archSpecificArgs=(-machine virt -append "console=ttyS0 earlycon")
+                    archSpecificArgs=(-machine virt -cpu rv64,zacas=true -append "console=ttyS0 earlycon")
                     kernelImageFile="Image"
                     ;;
                   x86_64)

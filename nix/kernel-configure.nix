@@ -74,7 +74,6 @@ let
   };
 in
 stdenv.mkDerivation {
-  kernelArch = stdenv.hostPlatform.linuxArch;
   extraMakeFlags = [ ];
 
   inherit (kernel) src patches version;
@@ -93,21 +92,14 @@ stdenv.mkDerivation {
   depsBuildBuild = [ buildPackages.stdenv.cc ];
   inherit nativeBuildInputs;
 
-  platformName = stdenv.hostPlatform.linux-kernel.name;
-  # e.g. "bzImage"
-  kernelTarget = stdenv.hostPlatform.linux-kernel.target;
-
-  makeFlags = lib.optionals (
-    stdenv.hostPlatform.linux-kernel ? makeFlags
-  ) stdenv.hostPlatform.linux-kernel.makeFlags;
+  ARCH = stdenv.hostPlatform.linuxArch;
+  CROSS_COMPILE = stdenv.cc.targetPrefix;
 
   postPatch = kernel.postPatch + ''
     # Patch kconfig to print "###" after every question so that
     # generate-config.pl from the generic builder can answer them.
     sed -e '/fflush(stdout);/i\printf("###");' -i scripts/kconfig/conf.c
   '';
-
-  preUnpack = kernel.preUnpack or "";
 
   buildPhase = ''
     export buildRoot="''${buildRoot:-build}"
@@ -116,17 +108,16 @@ stdenv.mkDerivation {
     export HOSTAR=$AR_FOR_BUILD
     export HOSTLD=$LD_FOR_BUILD
     # Get a basic config file for later refinement with $generateConfig.
-    make $makeFlags \
+    make \
       -C . O="$buildRoot" allnoconfig \
       HOSTCC=$HOSTCC HOSTCXX=$HOSTCXX HOSTAR=$HOSTAR HOSTLD=$HOSTLD \
-      CC=$CC OBJCOPY=$OBJCOPY OBJDUMP=$OBJDUMP READELF=$READELF \
-      $makeFlags
+      CC=$CC OBJCOPY=$OBJCOPY OBJDUMP=$OBJDUMP READELF=$READELF
 
     # Create the config file.
     echo "generating kernel configuration..."
     ln -s "$kernelConfigPath" "$buildRoot/kernel-config"
-    DEBUG=1 ARCH=$kernelArch KERNEL_CONFIG="$buildRoot/kernel-config" AUTO_MODULES=$autoModules \
-      PREFER_BUILTIN=$preferBuiltin BUILD_ROOT="$buildRoot" SRC=. MAKE_FLAGS="$makeFlags" \
+    DEBUG=1 KERNEL_CONFIG="$buildRoot/kernel-config" AUTO_MODULES=$autoModules \
+      PREFER_BUILTIN=$preferBuiltin BUILD_ROOT="$buildRoot" SRC=. MAKE_FLAGS="" \
       perl -w $generateConfig
   '';
 

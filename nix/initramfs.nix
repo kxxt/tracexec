@@ -81,7 +81,8 @@ let
 
   initialRamdisk = makeInitrdNG {
     compressor = "gzip";
-    #strip = false;
+    # Otherwise callPackage supplies the symlinks package instead of a link map.
+    symlinks = { };
     contents =
       map (path: {
         source = path;

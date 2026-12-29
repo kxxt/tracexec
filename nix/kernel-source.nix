@@ -86,6 +86,15 @@ in
           # FUNCTION_TRACER depends on !PREEMPT on older versions of riscv kernels
           PREEMPT = if lib.versionAtLeast version "6.18" then yes else no;
 
+          # The lp64d dynamic loader saves floating-point registers during startup.
+          FPU = yes;
+
+          # Linux 6.13 commit f7bd2be7663c added arch_cmpxchg128() and selected
+          # HAVE_ALIGNED_STRUCT_PAGE so SLUB can use __CMPXCHG_DOUBLE on RV64.
+          # Since 6.19, BPF task storage uses kmalloc_nolock(), which relies on
+          # that support here. QEMU must also expose Zacas at runtime (see ukci.nix).
+          RISCV_ISA_ZACAS = whenAtLeast "6.19" yes;
+
           PCIEPORTBUS = yes;
           PCI_HOST_GENERIC = yes;
           HIGH_RES_TIMERS = yes;
@@ -231,7 +240,6 @@ in
 
           ## BPF
           DEBUG_INFO_DWARF_TOOLCHAIN_DEFAULT = yes;
-          DEBUG_INFO_SPLIT = no;
           DEBUG_INFO_REDUCED = no;
           DEBUG_INFO_BTF = yes;
           BPF_SYSCALL = yes;

@@ -68,26 +68,17 @@ let
         dontStrip = true;
 
         postInstall = ''
-          mkdir -p $dev
-          cp vmlinux $dev/
+          # nixpkgs unpacks directly into the dev output's source directory.
+          # Keep the full tree for GDB and copy artifacts from the separate build tree.
+          cp "$buildRoot/vmlinux" "$dev/"
 
-          mkdir -p $dev/lib/modules/${modDirVersion}/{build,source}
+          mkdir -p $dev/lib/modules/${modDirVersion}/build
           cp -rL $buildRoot/scripts $dev/lib/modules/${modDirVersion}/build/
           cp -L $buildRoot/vmlinux-gdb.py $dev/lib/modules/${modDirVersion}/build/scripts/gdb/
           ln -sfn $dev/lib/modules/${modDirVersion}/build/scripts/gdb/vmlinux-gdb.py $dev/lib/modules/${modDirVersion}/build/vmlinux-gdb.py
 
-          if [ -z "''${dontStrip-}" ]; then
-            installFlags+=("INSTALL_MOD_STRIP=1")
-          fi
-          make modules_install "''${makeFlags[@]}" "''${installFlags[@]}"
           unlink $modules/lib/modules/${modDirVersion}/build
 
-          # To save space, exclude a bunch of unneeded stuff when copying.
-          (cd .. && rsync --archive --prune-empty-dirs \
-              --exclude='/build/' \
-              * $dev/lib/modules/${modDirVersion}/source/)
-
-          cd $dev/lib/modules/${modDirVersion}/source
           cp $buildRoot/{.config,Module.symvers} $dev/lib/modules/${modDirVersion}/build
 
           make modules_prepare "''${makeFlags[@]}" O=$dev/lib/modules/${modDirVersion}/build
@@ -102,9 +93,6 @@ let
               cp $buildRoot/$f $dev/lib/modules/${modDirVersion}/build/$f
             fi
           done
-
-          # Not doing the nix default of removing files from the source tree.
-          # This is because the source tree is necessary for debugging with GDB.
         '';
       });
 

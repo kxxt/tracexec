@@ -1,0 +1,8 @@
+GCC 16 preserves the const qualifier of strchr's argument in C23 mode.
+Match the declaration used by Linux 6.6 and later when building resolve_btfids.
+
+--- a/tools/lib/bpf/libbpf.c
++++ b/tools/lib/bpf/libbpf.c
+@@ -10766 +10766 @@ static int resolve_full_path(const char *file, char *result, size_t result_sz)
+-			char *next_path;
++			const char *next_path;
