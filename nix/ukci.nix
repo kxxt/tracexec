@@ -103,6 +103,10 @@ localFlake:
                     name = "pahole-compatibility-fix";
                     patch = ./patches/5.18-Replace-scripts-pahole-flags.sh-with-the-one-in.patch;
                   }
+                  {
+                    name = "tools-int128";
+                    patch = ./patches/5.18-tools-int128.patch;
+                  }
                 ];
                 extraMakeFlags = [ ];
               }

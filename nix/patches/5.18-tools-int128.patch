@@ -1,0 +1,14 @@
+Backport the 128-bit types from Linux 6.1. The tools copy of linux/types.h
+shadows the system header when building resolve_btfids on AArch64, where
+asm/sigcontext.h uses __u128 for the vector registers.
+
+--- a/tools/include/linux/types.h
++++ b/tools/include/linux/types.h
+@@ -26,2 +26,7 @@
++#ifdef __SIZEOF_INT128__
++typedef __signed__ __int128 __s128 __attribute__((aligned(16)));
++typedef unsigned __int128 __u128 __attribute__((aligned(16)));
++#endif
++
+ /*
+  * We define u64 as uint64_t for every architecture
