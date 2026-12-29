@@ -1,0 +1,14 @@
+The x86 boot code resets KBUILD_CFLAGS and loses the kernel's C dialect.
+Use GNU11 as in newer kernels. C23 reserves bool, true and false.
+
+--- a/arch/x86/Makefile
++++ b/arch/x86/Makefile
+@@ -44 +44,2 @@
++REALMODE_CFLAGS += -std=gnu11
+ REALMODE_CFLAGS += -ffreestanding
+--- a/arch/x86/boot/compressed/Makefile
++++ b/arch/x86/boot/compressed/Makefile
+@@ -35,2 +35,3 @@
+ KBUILD_CFLAGS := -m$(BITS) -O2 $(CLANG_FLAGS)
++KBUILD_CFLAGS += -std=gnu11
+ KBUILD_CFLAGS += -fno-strict-aliasing -fPIE

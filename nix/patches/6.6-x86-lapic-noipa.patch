@@ -1,0 +1,10 @@
+Keep GCC 16 from specializing the timer interrupt's indirect call into
+a direct reference to the temporary handler in .init.text.
+Adapted from Jan Brzezanski's patch for newer kernels.
+https://lore.kernel.org/r/20260724150559.3542098-1-jan.brzezanski@nokia.com
+
+--- a/arch/x86/kernel/apic/apic.c
++++ b/arch/x86/kernel/apic/apic.c
+@@ -685 +685 @@
+-static void __init lapic_cal_handler(struct clock_event_device *dev)
++static __noipa void __init lapic_cal_handler(struct clock_event_device *dev)

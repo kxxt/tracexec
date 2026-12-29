@@ -82,6 +82,10 @@ localFlake:
                     name = "pahole-compatibility-fix";
                     patch = ./patches/5.17-Replace-scripts-pahole-flags.sh-with-the-one-in-5.15.patch;
                   }
+                  {
+                    name = "x86-boot-c-standard";
+                    patch = ./patches/5.17-x86-boot-c-standard.patch;
+                  }
                 ];
                 extraMakeFlags = [ ];
               }
@@ -125,7 +129,12 @@ localFlake:
                 source = "mirror";
                 test_exe = "tracexec";
                 sha256 = "sha256-uHEWJ6tUtbuB9iElodgRuTVkCCIVG2+k6eJZgULpdOg=";
-                kernelPatches = [ ];
+                kernelPatches = lib.optionals isTargetX86_64 [
+                  {
+                    name = "x86-lapic-noipa";
+                    patch = ./patches/6.6-x86-lapic-noipa.patch;
+                  }
+                ];
                 extraMakeFlags = [ ];
               }
               {
