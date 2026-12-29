@@ -71,7 +71,10 @@ craneLib.buildPackage (
       libseccomp
       libbpf
       linuxHeaders
-      # For building libbpf-cargo (it runs on build)
+    ];
+    # The eBPF build script links libbpf-cargo on the build machine.
+    depsBuildBuild = lib.optionals (pkgs.stdenv.buildPlatform != pkgs.stdenv.hostPlatform) [
+      pkgs.buildPackages.stdenv.cc
       pkgs.buildPackages.libbpf
       pkgs.buildPackages.zlib
       pkgs.buildPackages.elfutils
