@@ -65,6 +65,16 @@ let
       (old: {
         inherit (old) nativeBuildInputs;
 
+        # Before 5.19, randstruct generated its seed in scripts/gcc-plugins/.
+        # Keep the placeholder that nixpkgs replaces with a deterministic seed.
+        patches = map (
+          patch:
+          if lib.versionOlder version "5.19" && baseNameOf patch == "randstruct-provide-seed-5.19.patch" then
+            ./patches/randstruct-provide-seed-pre-5.19.patch
+          else
+            patch
+        ) old.patches;
+
         dontStrip = true;
 
         postInstall = ''
