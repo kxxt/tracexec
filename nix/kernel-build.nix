@@ -103,6 +103,10 @@ let
               cp $buildRoot/$f $dev/lib/modules/${modDirVersion}/build/$f
             fi
           done
+        '' + lib.optionalString stdenv.hostPlatform.isAarch64 ''
+          # UBSan embeds source paths in the uncompressed Image. The dev output
+          # already propagates out, so these paths would create a reference cycle.
+          ${lib.getExe buildPackages.removeReferencesTo} -t "$dev" "$out/Image"
         '';
       });
 
