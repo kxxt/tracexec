@@ -152,22 +152,22 @@ localFlake:
               }
               {
                 name = "6.18lts";
-                tag = "6.18.70";
+                tag = "6.18.71";
                 source = "mirror";
                 test_exe = "tracexec";
-                sha256 = "sha256-kiJhgLKuu5KlDnGEL4TZTQMqxbvKOK27n9l13eukwxw=";
+                sha256 = "sha256-0RyBFHxixeeUl6WyHFPhV8x2/8p2i2d/UthDNmSJZTY=";
                 kernelPatches = [ ];
                 extraMakeFlags = [ ];
               }
             ]
             ++ (lib.optionals (!isTargetRiscv64) [
               {
-                name = "7.3";
-                tag = "7.3.10";
-                version = "7.3.10";
+                name = "7.4";
+                tag = "7.4";
+                version = "7.4.0";
                 source = "kernel-org";
                 test_exe = "tracexec";
-                sha256 = "sha256-QtDpenVz83e5jzcraaccTnVRyWlJN5FxNPB21JYQMKE=";
+                sha256 = "sha256-WeSkSScQEgwru7QwiiMBN9QOXDrd/aZW70QxU/AsXbY=";
                 kernelPatches = [ ];
                 extraMakeFlags = [ ];
               }
