@@ -86,6 +86,13 @@ in
           # FUNCTION_TRACER depends on !PREEMPT on older versions of riscv kernels
           PREEMPT = if lib.versionAtLeast version "6.18" then yes else no;
 
+          # Avoid scanning the stack for caller addresses during IRQ tracing.
+          FRAME_POINTER = yes;
+
+          # Without jump labels, cpu_relax() in the 6.1 vDSO dereferences the
+          # kernel-only riscv_isa_ext_keys symbol during clock_gettime().
+          JUMP_LABEL = yes;
+
           # The lp64d dynamic loader saves floating-point registers during startup.
           FPU = yes;
 
