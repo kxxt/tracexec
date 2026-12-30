@@ -58,7 +58,8 @@ class Region:
 
 @dataclass(frozen=True)
 class UpdatePlan:
-    updates: dict[str, KernelUpdate]
+    # Older matrices can have a stable and an RC entry with the same name.
+    updates: dict[Entry, KernelUpdate]
     removal_starts: frozenset[int] = frozenset()
     rc_addition: KernelUpdate | None = None
 
@@ -95,9 +96,12 @@ def branch_name(version: str) -> str:
     return f"{major}.{minor.split('-', 1)[0]}"
 
 
-def rc_nix_version(version: str) -> str:
-    major_minor, rc = version.split("-rc", 1)
-    return f"{major_minor}.0-rc{rc}"
+def nix_version(version: str) -> str:
+    # The kernel's module directory includes a zero patch level even when the tag omits it.
+    base, separator, rc = version.partition("-rc")
+    if base.count(".") == 1:
+        base += ".0"
+    return base + separator + rc
 
 
 def major_version(version: str) -> str:
@@ -168,7 +172,15 @@ def prefetch_rc_hash(source_url: str, version: str) -> str:
 
 
 def find_release(releases: list[KernelRelease], moniker: str) -> KernelRelease:
-    matches = [release for release in releases if release.moniker == moniker]
+    if moniker == "stable":
+        # kernel.org can list a new final release as mainline alongside an older stable.
+        matches = [
+            release
+            for release in releases
+            if release.moniker in ("mainline", "stable") and "-rc" not in release.version
+        ]
+    else:
+        matches = [release for release in releases if release.moniker == moniker]
     if not matches:
         raise RuntimeError(f"kernel.org did not report a {moniker} release")
     return max(matches, key=lambda release: version_key(release.version))
@@ -406,7 +418,7 @@ def find_stable_entry(entries: list[Entry]) -> Entry:
     candidates = [
         entry
         for entry in entries
-        if re.fullmatch(r"\d+\.\d+", entry.name)
+        if re.fullmatch(r"\d+\.\d+(?:\.\d+)?", entry.name)
         and (version := field_value(entry.block, "version")) is not None
         and "-rc" not in version
     ]
@@ -419,7 +431,7 @@ def find_stable_entry(entries: list[Entry]) -> Entry:
 def apply_update_plan(text: str, plan: UpdatePlan) -> str:
     entries = source_entries(text)
     replacements: list[tuple[int, int, str]] = []
-    used_updates: set[str] = set()
+    used_updates: set[Entry] = set()
     used_removals: set[int] = set()
 
     for entry in entries:
@@ -431,14 +443,15 @@ def apply_update_plan(text: str, plan: UpdatePlan) -> str:
             used_removals.add(entry.start)
             continue
 
-        update = plan.updates.get(entry.name)
+        update = plan.updates.get(entry)
         if update is not None:
             replacements.append((entry.start, entry.end, update_block(entry.block, update)))
-            used_updates.add(entry.name)
+            used_updates.add(entry)
 
     missing = set(plan.updates) - used_updates
     if missing:
-        raise RuntimeError(f"Could not find UKCI entries: {', '.join(sorted(missing))}")
+        names = ", ".join(sorted(entry.name for entry in missing))
+        raise RuntimeError(f"Could not find UKCI entries: {names}")
 
     missing_removals = set(plan.removal_starts) - used_removals
     if missing_removals:
@@ -460,24 +473,20 @@ def build_updates(
     current_text: str, releases: list[KernelRelease], update_rc: bool
 ) -> UpdatePlan:
     hash_cache: dict[str, dict[str, str]] = {}
-    updates: dict[str, KernelUpdate] = {}
+    updates: dict[Entry, KernelUpdate] = {}
     removal_starts: set[int] = set()
     rc_addition: KernelUpdate | None = None
     entries = source_entries(current_text)
 
-    lts_names = sorted(
-        {
-            entry.name
-            for entry in entries
-            if re.fullmatch(r"\d+\.\d+lts", entry.name)
-        },
-        key=lambda name: version_key(name.removesuffix("lts")),
+    lts_entries = sorted(
+        (entry for entry in entries if re.fullmatch(r"\d+\.\d+lts", entry.name)),
+        key=lambda entry: version_key(entry.name.removesuffix("lts")),
     )
-    for name in lts_names:
-        branch = name.removesuffix("lts")
+    for entry in lts_entries:
+        branch = entry.name.removesuffix("lts")
         release = find_longterm_release(releases, branch)
-        updates[name] = KernelUpdate(
-            name=name,
+        updates[entry] = KernelUpdate(
+            name=entry.name,
             tag=release.version,
             version=None,
             source="mirror" if major_version(release.version) == "6" else "kernel-org",
@@ -485,10 +494,16 @@ def build_updates(
         )
 
     stable = find_release(releases, "stable")
-    updates[find_stable_entry_name(entries)] = KernelUpdate(
-        name=branch_name(stable.version),
+    stable_name = branch_name(stable.version)
+    stable_version = nix_version(stable.version)
+    rc_entry = find_rc_entry(entries)
+    if not update_rc and rc_entry is not None and rc_entry.name == stable_name:
+        # UKCI uses names as QEMU selectors. Leave the branch name to the retained RC.
+        stable_name = stable_version
+    updates[find_stable_entry(entries)] = KernelUpdate(
+        name=stable_name,
         tag=stable.version,
-        version=stable.version,
+        version=stable_version,
         source="kernel-org",
         sha256=fetch_kernel_org_hash(stable.version, hash_cache),
     )
@@ -496,7 +511,6 @@ def build_updates(
     if update_rc:
         mainline = find_release(releases, "mainline")
         if "-rc" not in mainline.version:
-            rc_entry = find_rc_entry(entries)
             if rc_entry is not None:
                 removal_starts.add(rc_entry.start)
         else:
@@ -505,32 +519,20 @@ def build_updates(
             rc_update = KernelUpdate(
                 name=branch_name(mainline.version),
                 tag=f"v{mainline.version}",
-                version=rc_nix_version(mainline.version),
+                version=nix_version(mainline.version),
                 source="torvalds",
                 sha256=prefetch_rc_hash(mainline.source, mainline.version),
             )
-            rc_entry = find_rc_entry(entries)
             if rc_entry is None:
                 rc_addition = rc_update
             else:
-                updates[rc_entry.name] = rc_update
+                updates[rc_entry] = rc_update
 
     return UpdatePlan(
         updates=updates,
         removal_starts=frozenset(removal_starts),
         rc_addition=rc_addition,
     )
-
-
-def find_stable_entry_name(entries: list[Entry]) -> str:
-    return find_stable_entry(entries).name
-
-
-def find_rc_entry_name(entries: list[Entry]) -> str:
-    entry = find_rc_entry(entries)
-    if entry is None:
-        raise RuntimeError("Expected one rc UKCI entry, found: <none>")
-    return entry.name
 
 
 def main() -> int:
